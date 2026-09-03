@@ -24,6 +24,7 @@
     - id: SpiderClownSpawnHorde
     - id: SpiderSpawnHorde
     - id: VentClog
+    - id: UtilityLineRupture # Funky
 
 - type: entityTable
   id: BasicAntagEventsTable

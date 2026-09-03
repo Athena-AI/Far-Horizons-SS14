@@ -253,6 +253,7 @@
     - id: RCDAmmo
     - id: RubberStampCE
     - id: MetalFoamGrenade
+    - id: FireExtinguisherAtmos # Starlight
     - id: PlushieMatthew #starlight
     - id: IntegrityAnalyzer # Far Horizons
     - id: HullSenseCartridge # Far Horizons

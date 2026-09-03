@@ -166,6 +166,7 @@
     - id: IntegrityAnalyzer # Far Horizons
     - id: trayScanner # Starlight: Add t-ray scanner to atmos lockers
     - id: ClothingHandsGlovesColorYellow # Starlight: Add insulated gloves to atmos lockers
+    - id: FireExtinguisherAtmos # Starlight
     - id: PlushieLizardJobAtmospherictechnician
       prob: 0.02
 

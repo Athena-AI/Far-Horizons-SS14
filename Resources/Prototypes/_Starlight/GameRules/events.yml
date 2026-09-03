@@ -491,3 +491,18 @@
       - !type:FixedAntagCount
         proto: XenoBorgStealthDerelict
  
+# Funky Station
+- type: entity
+  parent: BaseStationEvent
+  id: UtilityLineRupture
+  name: Utility Line Rupture
+  components:
+  - type: UtilityLineRuptureRule
+  - type: StationEvent
+    earliestStart: 15
+    weight: 5
+    duration: null
+  - type: GameRule
+    delay:
+      min: 0
+      max: 0

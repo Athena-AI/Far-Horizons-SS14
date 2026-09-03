@@ -5,6 +5,15 @@
   - type: Contraband
     severity: Soviet
 
+# Atmos
+- type: entity
+  id: BaseAtmosContraband
+  parent: BaseRestrictedContraband
+  abstract: true
+  components:
+  - type: Contraband
+    allowedJobs: [ AtmosphericTechnician ]
+
 #Advanced Cyberlimbs
 - type: entity
   id: BaseAdvancedCyberlimbContraband

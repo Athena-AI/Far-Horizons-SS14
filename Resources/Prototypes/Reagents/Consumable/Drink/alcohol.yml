@@ -1134,6 +1134,7 @@
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: hooch
   color: "#664e00"
+  flammability: 2 # Starlight
 
 - type: reagent
   id: IcedBeer
@@ -1409,6 +1410,7 @@
   physicalDesc: reagent-physical-desc-pungent
   flavor: moonshine
   color: "#d1d7d155"
+  flammability: 2 # Starlight
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/moonshineglass.rsi
     state: icon_empty
@@ -1776,6 +1778,7 @@
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: vodkamartini
   color: "#004666"
+  flammability: 1 # Starlight
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/martiniglass.rsi
     state: icon_empty
@@ -1795,6 +1798,7 @@
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: vodkatonic
   color: "#0064C8"
+  flammability: 1 # Starlight
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/vodkatonicglass.rsi
     state: icon_empty
@@ -1888,6 +1892,7 @@
   physicalDesc: reagent-physical-desc-bubbly
   flavor: vodkaredbool
   color: "#c4c27655"
+  flammability: 1 # Starlight
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/ginvodkaglass.rsi
     state: icon_empty
@@ -2000,7 +2005,6 @@
   physicalDesc: reagent-physical-desc-sweet
   flavor: watermelonwakeup
   color: "#d49dca"
-  flammability: 0 # Starlight, vaguely related to water
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/champagneglass.rsi
     state: icon_empty

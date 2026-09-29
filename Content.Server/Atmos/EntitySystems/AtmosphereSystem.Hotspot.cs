@@ -202,19 +202,14 @@ public sealed partial class AtmosphereSystem
         if (tile.Air == null)
             return;
 
-        // Funky start
+        // STARLIGHT/FUNKY START
+        // reagent fire stuff, ignition sources create hotspots through atmos, this is where we feed it back to the reagent fire systems
         var ev = new TileExposedEvent(tile.GridIndices, exposedTemperature, exposedVolume, sparkSourceUid);
         RaiseLocalEvent(gridAtmosphere.Owner, ref ev);
-        // Funky end
+        // STARLIGHT/FUNKY END
+
         if (!IsMixtureOxidizer(tile.Air))
             return;
-
-        //Far Horizons Start
-        var hypernob = tile.Air.GetMoles(Gas.HyperNoblium);
-
-        if (hypernob > 5f)
-            return;
-        //Far Horizons End
 
         var isFlammable = IsMixtureIgnitable(tile.Air);
 

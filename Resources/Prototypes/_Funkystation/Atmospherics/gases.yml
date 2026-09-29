@@ -75,6 +75,7 @@
   color: '#33CCCC'
   reagent: Hyper-Noblium
   pricePerMole: 5
+  isModerator: true
 
 - type: gas
   id: ProtoNitrate

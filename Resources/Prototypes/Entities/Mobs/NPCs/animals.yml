@@ -982,14 +982,13 @@
     - FoodRecipes
 
 - type: entity
-  parent: Solution
+  parent: SolutionLarge
   id: SolutionUdder
   categories: [ HideSpawnMenu ]
   components:
   - type: Solution
-    id: food # TODO This should really use a different id...
+    id: udder # TODO This should really use a different id...
     solution:
-      maxVol: 240
       reagents:
       - ReagentId: Milk
         Quantity: 30
@@ -1167,22 +1166,18 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Solution
-    id: food
     solution:
-      maxVol: 240
       reagents:
       - ReagentId: MilkGoat
         Quantity: 30
 
 - type: entity
-  parent: Solution
+  parent: SolutionLarge
   id: SolutionWool
   categories: [ HideSpawnMenu ]
   components:
   - type: Solution
     id: wool
-    solution:
-      maxVol: 240
 
 # Note that we gotta make this bitch vomit someday when you feed it anthrax or sumthin. Needs to be a small item thief too and aggressive if attacked.
 - type: entity
@@ -1488,7 +1483,7 @@
 - type: entity
   name: monkey
   id: MobMonkey
-  parent: [ AppearanceMonkey, MobBaseAncestor, BaseSpeciesPickupable] #Far Horizons
+  parent: [ AppearanceMonkey, MobBaseAncestor, BaseSpeciesPickupable, BaseSurgeryTargetOrganic] #Far Horizons
   description: New church of neo-darwinists actually believe that EVERY animal evolved from a monkey. Tastes like pork, and killing them is both fun and relaxing.
   components:
   - type: NameIdentifier
@@ -1523,6 +1518,7 @@
       Unsexed: MonkeySounds
   - type: LimbDamageable
     proto: LimbTargetMonkey
+  - type: LimbStatusEffectManager
   #FarHorizons End
 
 
@@ -1727,13 +1723,16 @@
             sprite: _Starlight/Mobs/Animals/displacements.rsi
             state: hand-kobold
   # Starlight End
-  - type: LimbDamageable # Far Horizons
+  # Far Horizons start
+  - type: LimbDamageable
     proto: LimbTargetKobold
+  - type: LimbStatusEffectManager
+  # Far Horizons end
 
 - type: entity
   name: kobold
   id: MobKobold
-  parent: MobBaseKobold
+  parent: [ MobBaseKobold, BaseSurgeryTargetOrganic ] # Far Horizons
   description: Cousins to the sentient race of lizard people, kobolds blend in with their natural habitat and are as nasty as monkeys; ready to pull out your hair and stab you to death.
   components:
   - type: Clumsy
@@ -1843,6 +1842,7 @@
       movement:
         state: mouse-0
   - type: Item
+    size: Tiny
     heldPrefix: 0
   - type: Clothing
     quickEquip: false
@@ -2039,7 +2039,6 @@
       Dead:
         Base: dead-1 #Starlight - They didn't comment this.
   - type: Item
-    size: Tiny
     heldPrefix: 1
 
 - type: entity
@@ -2069,7 +2068,6 @@
       Dead:
         Base: dead-0 #Starlight - They didn't comment this.
   - type: Item
-    size: Tiny
     heldPrefix: 2
 
 - type: entity
@@ -4068,8 +4066,6 @@
         type: StrippableBoundUserInterface
       enum.StorageUiKey.Key:
         type: StorageBoundUserInterface
-      enum.SurgeryUIKey.Key: #FarHorizons
-        type: SurgeryBui #FarHorizons
   # Custom inventory template
   - type: Inventory
     speciesId: dog

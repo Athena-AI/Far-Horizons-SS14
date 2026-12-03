@@ -22,6 +22,9 @@ public sealed partial class TazerComponent : Component
 
     [DataField]
     public float MaxDistance = 10f;
+
+    [DataField]
+    public float BatteryDrain = 10f;
 }
 
 /// <summary>

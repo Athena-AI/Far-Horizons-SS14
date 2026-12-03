@@ -1,7 +1,7 @@
 - type: entity
   id: BaseWeaponBattery
   parent: BaseItem
-  abstract: true
+  abstract: true-
   components:
   - type: RestrictByUserTag
     doestContain:
@@ -581,8 +581,9 @@
     zeroVisible: true
   - type: BatteryAmmoProvider
     proto: TaserProjectile
-    fireCost: 500
+    fireCost: 100
   - type: Tazer
+    batteryDrain: 33.33
     damagePerSecond:
       types:
         Shock: 3.5

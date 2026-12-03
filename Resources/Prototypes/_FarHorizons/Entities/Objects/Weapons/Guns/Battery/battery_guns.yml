@@ -38,11 +38,11 @@
     zeroVisible: true
   - type: BatteryAmmoProvider
     proto: TaserProjectileRifle
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectileRifle
-      fireCost: 500
+      fireCost: 100
       magState: disable
       visualState: disable-unshaded
     - proto: RedLaserBeam
@@ -62,6 +62,13 @@
     startingCharge: 1500
   - type: BatterySelfRecharger
     autoRechargeRate: 10
+  - type: Tazer
+    batteryDrain: 50
+    damagePerSecond:
+      types:
+        Shock: 3.5
+    maxDistance: 10
+    staminaDrainRate: 10
 
 - type: entity
   name: Cyborg Dominator
@@ -222,11 +229,11 @@
     startingCharge: 1500
   - type: BatteryAmmoProvider
     proto: TaserProjectileRifle
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes #TODO - Make wielded inhands configurable. The sprites are there in the file, but cannot be used :/
     fireModes:
     - proto: TaserProjectileRifle
-      fireCost: 500 
+      fireCost: 100 
       visualState: stun
       magState: stun
       heldPrefix: stun
@@ -267,6 +274,7 @@
     tags:
     - Dominator
   - type: Tazer
+    batteryDrain: 50
     damagePerSecond:
       types:
         Shock: 3.5
@@ -306,11 +314,11 @@
     access: [["Security"]]
   - type: BatteryAmmoProvider
     proto: TaserProjectile
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectile
-      fireCost: 500
+      fireCost: 100
       visualState: stun
       magState: stun
       heldPrefix: stun
@@ -352,6 +360,7 @@
     - Sidearm
     - Dominator
   - type: Tazer
+    batteryDrain: 33.33
     damagePerSecond:
       types:
         Shock: 3.5
@@ -390,11 +399,11 @@
         variation: 0.07
   - type: BatteryAmmoProvider
     proto: TaserProjectileBarrage
-    fireCost: 200
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectileBarrage
-      fireCost: 200 # ~ 6 shots
+      fireCost: 100 
       visualState: stun
       magState: stun
       heldPrefix: stun
@@ -424,6 +433,7 @@
   - type: BatterySelfRecharger
     autoRechargeRate: 15
   - type: Tazer
+    batteryDrain: 40
     damagePerSecond:
       types:
         Shock: 3.5
@@ -462,11 +472,11 @@
         variation: 0.07
   - type: BatteryAmmoProvider
     proto: TaserProjectileBarrage
-    fireCost: 300
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectileBarrage
-      fireCost: 300 # ~ 8 shots 
+      fireCost: 100
       visualState: stun
       magState: stun
       heldPrefix: stun
@@ -510,6 +520,7 @@
     maxCharge: 2400
     startingCharge: 2400
   - type: Tazer
+    batteryDrain: 80
     damagePerSecond:
       types:
         Shock: 3.5
@@ -736,11 +747,11 @@
     access: [["SecurityNS"]]
   - type: BatteryAmmoProvider
     proto: TaserProjectile
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectile
-      fireCost: 500
+      fireCost: 100
       visualState: stun
       magState: stun
       heldPrefix: stun
@@ -782,6 +793,7 @@
     - Sidearm
     - Dominator
   - type: Tazer
+    batteryDrain: 33.33
     damagePerSecond:
       types:
         Shock: 3.5

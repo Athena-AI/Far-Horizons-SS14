@@ -495,11 +495,11 @@
     zeroVisible: true
   - type: BatteryAmmoProvider
     proto: TaserProjectile #FH
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: TaserProjectile #FH
-      fireCost: 500
+      fireCost: 100
       magState: disable
       visualState: disable
     - proto: RedLaserBeam
@@ -511,6 +511,7 @@
     startingCharge: 1500
   #FH Start
   - type: Tazer
+    batteryDrain: 50
     damagePerSecond:
       types:
         Shock: 3.5
@@ -800,7 +801,7 @@
          volume: -2
   - type: BatteryAmmoProvider
     proto: TaserProjectileRifle #FH
-    fireCost: 500
+    fireCost: 100
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletEnergySMGLaser
@@ -808,7 +809,7 @@
       magState: laser
       visualState: laser
     - proto: TaserProjectileRifle #FH
-      fireCost: 500
+      fireCost: 100
       magState: disable
       visualState: disable
   - type: Item
@@ -833,6 +834,7 @@
     autoRechargePauseTime: 10
   #FH Start
   - type: Tazer
+    batteryDrain: 50
     damagePerSecond:
       types:
         Shock: 3.5

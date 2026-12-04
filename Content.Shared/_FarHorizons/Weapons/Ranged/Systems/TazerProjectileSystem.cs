@@ -7,11 +7,14 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Jittering;
 using Content.Shared.Physics;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Spawners;
@@ -30,6 +33,8 @@ public sealed partial class TazerProjectileSystem : EntitySystem
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
 
     public override void Update(float frameTime)
     {
@@ -155,31 +160,49 @@ public sealed partial class TazerProjectileSystem : EntitySystem
 
     private void Taze(Entity<TazedComponent> ent)
     {
-        foreach(var source in ent.Comp.Sources)
+        foreach (var source in ent.Comp.Sources)
         {
-            if(!Exists(source) || !TryComp<TazerComponent>(source, out var taser))
+            if (!Exists(source) || !TryComp<TazerComponent>(source, out var taser))
                 continue;
 
-            var projectiles = taser.CurrentProjectiles.Where(x => TryComp<EmbeddableProjectileComponent>(x, out var embed) && embed.EmbeddedIntoUid == ent.Owner).ToList();
-            var totalProjectiles = projectiles.Count();
-            foreach(var projectile in projectiles)
+            var attached = new List<EntityUid>();
+            foreach (var projectile in taser.CurrentProjectiles)
             {
-                if(_interaction.InRangeUnobstructed(source, ent.Owner, taser.MaxDistance))
+                if (!TryComp<EmbeddableProjectileComponent>(projectile, out var embed)
+                    || embed.EmbeddedIntoUid != ent.Owner)
                     continue;
 
-                _projectile.EmbedDetach(projectile, null);
-                totalProjectiles=-1;
+                if (_interaction.InRangeUnobstructed(source, ent.Owner, taser.MaxDistance))
+                    attached.Add(projectile);
+                else
+                    _projectile.EmbedDetach(projectile, null);
             }
-                
-            if(totalProjectiles == 0)
+
+            if (attached.Count > 0)
+            {
+                var hasCharge = _battery.TryUseCharge(source, taser.BatteryDrain);
+
+                if (TryComp<BatteryAmmoProviderComponent>(source, out var provider))
+                    _gun.UpdateShots((source, provider));
+
+                if (!hasCharge)
+                {
+                    foreach (var projectile in attached)
+                        _projectile.EmbedDetach(projectile, null);
+                    attached.Clear();
+                }
+            }
+
+            if (attached.Count == 0)
             {
                 RemComp<TazedComponent>(ent.Owner);
                 return;
             }
 
             _damage.ChangeDamage(ent.Owner, taser.DamagePerSecond, origin: source);
-            _stamina.TakeStaminaDamage(ent.Owner, taser.StaminaDrainRate, source:ent.Comp.User, with:source,  
-            visual:true, sound: new SoundPathSpecifier(new ResPath("/Audio/Weapons/Guns/Hits/taser_hit.ogg"), new AudioParams().WithVolume(-5)));
+            _stamina.TakeStaminaDamage(ent.Owner, taser.StaminaDrainRate, source: ent.Comp.User, with: source,
+                visual: true,
+                sound: new SoundPathSpecifier(new ResPath("/Audio/Weapons/Guns/Hits/taser_hit.ogg"), new AudioParams().WithVolume(-5)));
             _jitter.DoJitter(ent.Owner, TimeSpan.FromSeconds(1.0), true);
         }
     }

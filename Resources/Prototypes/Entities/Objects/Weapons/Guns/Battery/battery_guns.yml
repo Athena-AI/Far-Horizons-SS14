@@ -1,7 +1,7 @@
 - type: entity
   id: BaseWeaponBattery
   parent: BaseItem
-  abstract: true-
+  abstract: true
   components:
   - type: RestrictByUserTag
     doestContain:

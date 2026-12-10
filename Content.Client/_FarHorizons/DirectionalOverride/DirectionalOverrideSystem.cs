@@ -1,37 +1,69 @@
 using Content.Shared._FarHorizons.DirectionalOverride;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Timing;
 
 namespace Content.Client._FarHorizons.DirectionalOverride;
 
-public sealed partial class DirectionalOverrideSystem: EntitySystem
+public sealed partial class DirectionalOverrideSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TransformSystem _transform = default!;
 
-    public override void Update(float frameTime)
+    private EntityQuery<SpriteComponent> _spriteQuery;
+    private Angle _lastEyeRotation;
+
+    public override void Initialize()
     {
-        base.Update(frameTime);
+        base.Initialize();
+        _spriteQuery = GetEntityQuery<SpriteComponent>();
+    }
 
-        var eyeRotation = _eye.CurrentEye.Rotation;
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<DirectionalOverrideComponent> ent, ref ComponentStartup args)
+        => Refresh(ent, _eye.CurrentEye.Rotation);
 
-        var query = EntityQueryEnumerator<DirectionalOverrideComponent, SpriteComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var doComp, out var sprite, out var xform))
+    [SubscribeLocalEvent]
+    private void OnMove(Entity<DirectionalOverrideComponent> ent, ref MoveEvent args)
+    {
+        if (!args.ParentChanged && args.OldRotation.EqualsApprox(args.NewRotation))
+            return;
+
+        Refresh(ent, _eye.CurrentEye.Rotation);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        var eyeRot = _eye.CurrentEye.Rotation;
+        if (eyeRot.EqualsApprox(_lastEyeRotation))
+            return;
+
+        _lastEyeRotation = eyeRot;
+
+        var query = EntityQueryEnumerator<DirectionalOverrideComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (_timing.CurTime < doComp.NextUpdate)
-                continue;
-            doComp.NextUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.1);
-
-            var direction = (_transform.GetWorldRotation(xform) + eyeRotation).GetCardinalDir();
-
-            if (doComp.Offsets.TryGetValue(direction, out var offset))
-                _sprite.SetOffset((uid, sprite), offset);
-
-            if (doComp.DrawDepths.TryGetValue(direction, out var depth))
-                _sprite.SetDrawDepth((uid, sprite), (int) depth);
+            Refresh((uid, comp), eyeRot);
         }
+    }
+
+    private void Refresh(Entity<DirectionalOverrideComponent> ent, Angle eyeRot)
+    {
+        if (!_spriteQuery.TryComp(ent, out var sprite))
+            return;
+
+        var dir = (_transform.GetWorldRotation(ent) + eyeRot).GetCardinalDir();
+        if (dir == ent.Comp.CurrDirection)
+            return;
+
+        ent.Comp.CurrDirection = dir;
+
+        if (ent.Comp.Offsets.TryGetValue(dir, out var offset))
+            _sprite.SetOffset((ent, sprite), offset);
+
+        if (ent.Comp.DrawDepths.TryGetValue(dir, out var depth))
+            _sprite.SetDrawDepth((ent, sprite), (int) depth);
     }
 }

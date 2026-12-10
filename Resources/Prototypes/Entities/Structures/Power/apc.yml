@@ -156,6 +156,14 @@
     guides:
     - VoltageNetworks
     - Power
+  #FH-Start
+  - type: DirectionalOverride
+    offsets: 
+      North:  "0, -0.2"
+      South:  "0, 0"
+      East:   "0, -0.15"
+      West:   "0, -0.15"
+  #FH-End
 
 # APC under construction
 - type: entity
@@ -195,6 +203,14 @@
           collection: MetalBreak
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  #FH-Start
+  - type: DirectionalOverride
+    offsets: 
+      North:  "0, -0.2"
+      South:  "0, 0"
+      East:   "0, -0.15"
+      West:   "0, -0.15"
+  #FH-End
 
 # Constructed APC
 - type: entity

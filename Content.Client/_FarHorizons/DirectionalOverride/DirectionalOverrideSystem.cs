@@ -20,8 +20,12 @@ public sealed partial class DirectionalOverrideSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
+
     private void OnStartup(Entity<DirectionalOverrideComponent> ent, ref ComponentStartup args)
-        => Refresh(ent, _eye.CurrentEye.Rotation);
+    {
+        ent.Comp.CurrDirection = null;
+        Refresh(ent, _eye.CurrentEye.Rotation);
+    }
 
     [SubscribeLocalEvent]
     private void OnMove(Entity<DirectionalOverrideComponent> ent, ref MoveEvent args)

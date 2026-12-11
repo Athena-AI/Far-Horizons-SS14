@@ -12,5 +12,5 @@ public sealed partial class DirectionalOverrideComponent : Component
     public Dictionary<Direction, DrawDepth.DrawDepth> DrawDepths = new();
 
     [ViewVariables]
-    public Direction CurrDirection = Direction.South;
+    public Direction? CurrDirection;
 }

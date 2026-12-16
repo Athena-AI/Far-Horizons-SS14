@@ -57,10 +57,15 @@
           damage: 5000
         behaviors:
         - !type:GibBehavior { }
-      - trigger:
-          !type:DamageTypeTrigger
-          damageType: Heat
-          damage: 5000
+        #FH Start
+        - trigger: !type:AndTrigger
+            triggers:
+            - !type:DamageTypeTrigger
+                damageType: Heat
+                damage: 5000
+            - !type:TemperatureRangeTrigger
+                max: 1073.15
+        #FH End
         behaviors:
         - !type:SpawnEntitiesBehavior
           spawnInContainer: true

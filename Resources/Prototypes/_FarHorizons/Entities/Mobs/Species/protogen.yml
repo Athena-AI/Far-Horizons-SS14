@@ -792,9 +792,13 @@
                 ShadekinShadow:
                   min: 1
                   max: 1
-        - trigger: !type:DamageTypeTrigger
-            damageType: Heat
-            damage: 1500
+        - trigger: !type:AndTrigger
+            triggers:
+            - !type:DamageTypeTrigger
+                damageType: Heat
+                damage: 1500
+            - !type:TemperatureRangeTrigger
+                max: 1073.15
           behaviors:
             - !type:SpawnEntitiesBehavior
               spawnInContainer: true

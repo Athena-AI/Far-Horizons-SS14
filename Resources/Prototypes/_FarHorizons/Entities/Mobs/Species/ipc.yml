@@ -208,10 +208,13 @@
         damage: 400
       behaviors:
       - !type:GibBehavior { }
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Heat
-        damage: 2500 # Due to being extremely ash prone as a result of tempature mechanics. Also it's metal, that takes longer to melt.
+    - trigger: !type:AndTrigger
+        triggers:
+        - !type:DamageTypeTrigger
+            damageType: Heat
+            damage: 2500
+        - !type:TemperatureRangeTrigger
+            max: 1673.15 # Due to being extremely ash prone as a result of tempature mechanics. Also it's metal, that takes longer to melt.
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawnInContainer: true

@@ -73,11 +73,12 @@ namespace Content.Server.Doors.Systems
                 {
                     continue;
                 }
-
+                
+                var xform = Transform(uid);
                 if (_airtightQuery.TryGetComponent(uid, out var airtight)
                     && _appearanceQuery.TryGetComponent(uid, out var appearance))
                 {
-                    var (pressure, fire) = CheckPressureAndFire(uid, firelock, airtight, door.State == DoorState.Open); // Funky change
+                    var (pressure, fire) = CheckPressureAndFire(uid, firelock, xform, airtight, door.State == DoorState.Open); // Funky change
 
                     // Funky change
                     if (door.State == DoorState.Open)
@@ -127,7 +128,7 @@ namespace Content.Server.Doors.Systems
         public (bool Pressure, bool Fire) CheckPressureAndFire(EntityUid uid, FirelockComponent firelock)
         {
             if (_airtightQuery.TryGetComponent(uid, out AirtightComponent? airtight))
-                return CheckPressureAndFire(uid, firelock, airtight);
+                return CheckPressureAndFire(uid, firelock, Transform(uid), airtight);
             return (false, false);
         }
 
@@ -136,7 +137,6 @@ namespace Content.Server.Doors.Systems
             FirelockComponent firelock,
             TransformComponent xform,
             AirtightComponent airtight,
-            EntityQuery<AirtightComponent> airtightQuery,
             bool checkEvenIfOpen = false) // Funky change
         {
             if (!checkEvenIfOpen && !airtight.AirBlocked) // Funky change
@@ -149,7 +149,6 @@ namespace Content.Server.Doors.Systems
             }
 
             // Funky change
-            var xform = Transform(uid);
             if (!HasComp<GridAtmosphereComponent>(xform.ParentUid) ||
                 !HasComp<MapGridComponent>(xform.ParentUid) ||
                 !HasComp<MapAtmosphereComponent>(xform.MapUid))

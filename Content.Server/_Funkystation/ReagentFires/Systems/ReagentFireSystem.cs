@@ -3,8 +3,8 @@ using Content.Server._Funkystation.ReagentFires.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Decals;
+using Content.Shared._FarHorizons.Fluids.Components;
 using Content.Shared._Funkystation.CCVar;
-using Content.Shared._Funkystation.Footprints;
 using Content.Shared._Funkystation.ReagentFires;
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.EntitySystems;
@@ -106,7 +106,7 @@ namespace Content.Server._Funkystation.ReagentFires.Systems
             if (ent.Comp.Solution == null)
                 return;
 
-            if (!_footprintsFlammable && HasComp<FootprintComponent>(ent))
+            if (!_footprintsFlammable && HasComp<FluidFootprintContainerComponent>(ent)) //FH-Edit
             {
                 if (HasComp<ReagentPuddleFireComponent>(ent))
                     Extinguish(ent);

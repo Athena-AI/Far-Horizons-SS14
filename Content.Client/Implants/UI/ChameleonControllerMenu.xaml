@@ -3,12 +3,12 @@
              Title="{Loc 'chameleon-controller-ui-window-name'}"
              MinSize="250 300"
              SetSize="850 700">
-    <BoxContainer Orientation="Vertical" Margin="7 0 0 0">
-        <PanelContainer StyleClasses="PanelDark" VerticalExpand="True" HorizontalExpand="True" Margin="0 5">
-            <ScrollContainer VerticalExpand="True">
-                <BoxContainer Name="Body" Orientation="Horizontal">
+    <BoxContainer Orientation="Vertical">
+        <ScrollContainer VerticalExpand="True">
+            <PanelContainer StyleClasses="PanelDark" Margin="10 10">
+                <BoxContainer Name="Body" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True">
                 </BoxContainer>
-            </ScrollContainer>
-        </PanelContainer>
+            </PanelContainer>
+        </ScrollContainer>
     </BoxContainer>
 </controls:FancyWindow>

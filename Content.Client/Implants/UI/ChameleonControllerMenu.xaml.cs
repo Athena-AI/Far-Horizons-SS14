@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Numerics;
-using Content.Client.Ghost.UI;
+using Content.Client._Starlight.UI;
 using Content.Client.Roles;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
@@ -35,6 +35,9 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
 
     public event Action<ProtoId<ChameleonOutfitPrototype>>? OnJobSelected;
 
+    private readonly IEnumerable<FactionPrototype> _factions;
+    private string _selectedFactionTab = "FactionNT";
+
     public ChameleonControllerMenu()
     {
         RobustXamlLoader.Load(this);
@@ -43,6 +46,8 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         _job = _entityManager.System<JobSystem>();
 
         _outfits = _prototypeManager.EnumeratePrototypes<ChameleonOutfitPrototype>();
+
+        _factions = _prototypeManager.EnumeratePrototypes<FactionPrototype>().OrderBy(x => x.Weight);
 
         UpdateGrid();
     }
@@ -54,19 +59,27 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
     public void UpdateGrid(bool disabled = false)
     {
         Body.RemoveAllChildren();
-        var factions = _prototypeManager.EnumeratePrototypes<FactionPrototype>();
-        foreach(var faction in factions)
+
+        var factionContainer = new BoxContainer
         {
-            var factionButton = new Button
-            {
-                HorizontalExpand = true,
-                StyleClasses = {StyleClass.ButtonSquare},
-                ToolTip = Loc.GetString(faction.Name),
-                Text = Loc.GetString(faction.Name),
-                Margin = new Thickness(0, 0, 15, 0),
-            };
-            Body.AddChild(factionButton);
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            HorizontalExpand = true,
+            SeparationOverride = 5, 
+            Margin = new Thickness(5, 10)
+        };
+
+        var factionGroup = new ButtonGroup(isNoneSetAllowed: false);
+
+        foreach (var faction in _factions)
+        {
+            Button factionButton = CreateFactionButton(Loc.GetString(faction.Name), faction.ID, factionGroup, disabled);
+            factionContainer.AddChild(factionButton);
         }
+
+        Button UnknownFactionButton = CreateFactionButton(Loc.GetString(UnknownDepartment), "Unknown", factionGroup, disabled);
+        factionContainer.Add(UnknownFactionButton);
+
+        Body.AddChild(factionContainer);
 
         var DetailsDivider = new PanelContainer
         {
@@ -76,6 +89,90 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         };
         Body.AddChild(DetailsDivider);
 
+        GridContainer outfitContainer = new GridContainer
+        {
+            Columns = 3,
+            Margin = new Thickness(0, 5)
+        };
+
+        // Dictionary to easily put outfits in departments.
+        // Department name -> UI element holding that department.
+        var departments = new Dictionary<string, BoxContainer>();
+
+        departments.Add(UnknownDepartment, CreateDepartment(UnknownDepartment));
+
+        // Go through every outfit and add them to the correct department.
+        foreach (var outfit in _outfits)
+        {
+            var factionId = outfit.Faction?.Id ?? "Unknown";
+            if (factionId != _selectedFactionTab)
+                continue;
+            
+            _prototypeManager.Resolve(outfit.Job, out var jobProto);
+
+            var name = outfit.LoadoutName ?? outfit.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
+
+            var jobIconId = outfit.Icon ?? jobProto?.Icon ?? UnknownIcon;
+            var jobIconProto = _prototypeManager.Index(jobIconId);
+
+            var outfitButton = CreateOutfitButton(disabled, name, jobIconProto, outfit.ID);
+
+            if (outfit.Job != null && _job.TryGetLowestWeightDepartment(outfit.Job, out var departmentPrototype))
+            {
+                if (!departments.ContainsKey(departmentPrototype.Name))
+                    departments.Add(departmentPrototype.Name, CreateDepartment(departmentPrototype.Name));
+
+                departments[departmentPrototype.Name].AddChild(outfitButton);
+            }
+            else
+            {
+                departments[UnknownDepartment].AddChild(outfitButton);
+            }
+        }
+
+        // Sort the departments by their weight.
+        var departmentList = departments.ToList();
+        departmentList.Sort((a, b) => a.Value.ChildCount.CompareTo(b.Value.ChildCount));
+
+        // Actually add the departments to the window.
+        foreach (var department in departmentList)
+        {
+            outfitContainer.AddChild(department.Value);
+        }
+        Body.AddChild(outfitContainer);
+    }
+
+    private Button CreateFactionButton(string name, string id, ButtonGroup factionGroup, bool disabled)
+    {
+        var factionButton = new Button
+        {
+            HorizontalExpand = true,
+            StyleClasses = { StyleClass.CrossButtonRed },
+            ToolTip = name,
+            MaxHeight = 50,
+            Disabled = disabled,
+            ToggleMode = true,
+            Group = factionGroup
+        };
+
+        if (id == _selectedFactionTab)
+            factionButton.Pressed = true;
+
+        factionButton.OnPressed += _ =>
+        {
+            _selectedFactionTab = id;
+            UpdateGrid(disabled);
+        };
+
+        factionButton.AddChild(new Label
+        {
+            Text = name,
+            Align = Label.AlignMode.Left,
+            ClipText = true,
+            Margin = new Thickness(5, 0)
+        });
+
+        return factionButton;
     }
 
     private BoxContainer CreateDepartment(string name)

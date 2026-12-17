@@ -38,6 +38,7 @@
   id: HighCommansOfficialOutfit
   job: HighCommandOfficial
   hasMindShield: true
+  faction: FactionSyndicate
   equipment:
     neck: ClothingNeckScarfStripedCentcom
     mask: ClothingMaskGasCentcom

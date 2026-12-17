@@ -66,6 +66,7 @@
 - type: chameleonOutfit
   id: LibrarianChameleonOutfit
   job: Librarian
+  faction: General #FH
   equipment:
     head: ClothingHeadHatCanadaBeanie
     eyes: ClothingEyesGlassesJamjar

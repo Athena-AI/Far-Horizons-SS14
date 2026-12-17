@@ -39,6 +39,7 @@
 - type: chameleonOutfit
   id: JanitorChameleonOutfit
   job: Janitor
+  faction: General #FH
   equipment:
     head: ClothingHeadHatJanitor #FH
     eyes: ClothingEyesGlassesCheapSunglasses

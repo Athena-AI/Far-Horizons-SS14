@@ -36,7 +36,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
     public event Action<ProtoId<ChameleonOutfitPrototype>>? OnJobSelected;
 
     private readonly IEnumerable<FactionPrototype> _factions;
-    private string _selectedFactionTab = "FactionNT";
+    private string _selectedFactionTab = "General";
 
     public ChameleonControllerMenu()
     {
@@ -70,13 +70,16 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
 
         var factionGroup = new ButtonGroup(isNoneSetAllowed: false);
 
+        Button GeneralFaction = CreateFactionButton("General", "General", factionGroup, disabled);
+        factionContainer.Add(GeneralFaction);
+
         foreach (var faction in _factions)
         {
             Button factionButton = CreateFactionButton(Loc.GetString(faction.Name), faction.ID, factionGroup, disabled);
             factionContainer.AddChild(factionButton);
         }
 
-        Button UnknownFactionButton = CreateFactionButton(Loc.GetString(UnknownDepartment), "Unknown", factionGroup, disabled);
+        Button UnknownFactionButton = CreateFactionButton("Others", "Others", factionGroup, disabled);
         factionContainer.Add(UnknownFactionButton);
 
         Body.AddChild(factionContainer);
@@ -92,7 +95,8 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         GridContainer outfitContainer = new GridContainer
         {
             Columns = 3,
-            Margin = new Thickness(0, 5)
+            Margin = new Thickness(0, 5),
+            HorizontalAlignment = HAlignment.Center
         };
 
         // Dictionary to easily put outfits in departments.
@@ -100,11 +104,12 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         var departments = new Dictionary<string, BoxContainer>();
 
         departments.Add(UnknownDepartment, CreateDepartment(UnknownDepartment));
+        var initialCount = departments[UnknownDepartment].ChildCount;
 
         // Go through every outfit and add them to the correct department.
         foreach (var outfit in _outfits)
         {
-            var factionId = outfit.Faction?.Id ?? "Unknown";
+            var factionId = outfit.Faction?.Id ?? "Others";
             if (factionId != _selectedFactionTab)
                 continue;
             
@@ -113,6 +118,16 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
             var name = outfit.LoadoutName ?? outfit.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
 
             var jobIconId = outfit.Icon ?? jobProto?.Icon ?? UnknownIcon;
+
+            if(jobProto == null && outfit.Faction != null)
+            {
+                _prototypeManager.Resolve(outfit.FactionJob, out var factionJobProto);
+                if(factionJobProto != null && factionJobProto.Override != null)
+                {
+                    name = factionJobProto.Override.Name ?? "Prototype has no name or job.";
+                    jobIconId = factionJobProto.Override.Icon ?? UnknownIcon;
+                }
+            }
             var jobIconProto = _prototypeManager.Index(jobIconId);
 
             var outfitButton = CreateOutfitButton(disabled, name, jobIconProto, outfit.ID);
@@ -129,6 +144,9 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
                 departments[UnknownDepartment].AddChild(outfitButton);
             }
         }
+
+        if(departments[UnknownDepartment].ChildCount - initialCount == 0) //FH-Edit
+            departments.Remove(UnknownDepartment);
 
         // Sort the departments by their weight.
         var departmentList = departments.ToList();

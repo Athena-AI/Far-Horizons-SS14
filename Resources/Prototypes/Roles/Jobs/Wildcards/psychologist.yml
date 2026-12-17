@@ -25,6 +25,7 @@
 - type: chameleonOutfit
   id: PsychologistChameleonOutfit
   job: Psychologist
+  faction: General #FH
   equipment:
     head: ClothingHeadHatBeretMedic
     eyes: ClothingEyesHudMedical

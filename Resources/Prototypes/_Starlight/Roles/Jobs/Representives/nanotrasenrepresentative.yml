@@ -68,5 +68,6 @@
 - type: chameleonOutfit
   id: NanoTrasenRepresentativeChameleonOutfit
   job: NanoTrasenRepresentative
+  faction: FactionNT #FH
   equipment:
     outerClothing: ClothingOuterCoatNtrep

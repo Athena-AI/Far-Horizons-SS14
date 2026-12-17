@@ -33,6 +33,7 @@
 - type: chameleonOutfit
   id: ChefChameleonOutfit
   job: Chef
+  faction: General #FH
   equipment:
     head: ClothingHeadHatChef
     eyes: ClothingEyesGlassesCheapSunglasses

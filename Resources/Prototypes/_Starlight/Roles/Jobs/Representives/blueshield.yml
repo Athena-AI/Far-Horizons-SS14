@@ -69,6 +69,7 @@
 - type: chameleonOutfit
   id: BlueShieldChameleonOutfit
   job: BlueShield
+  faction: FactionNT #FH
   equipment:
     head: ClothingHeadHatBeretBlueShield
     gloves: ClothingHandsGlovesCombat

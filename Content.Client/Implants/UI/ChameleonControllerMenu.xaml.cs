@@ -35,8 +35,8 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
 
     public event Action<ProtoId<ChameleonOutfitPrototype>>? OnJobSelected;
 
-    private readonly IEnumerable<FactionPrototype> _factions;
-    private string _selectedFactionTab = "General";
+    private readonly IEnumerable<FactionPrototype> _factions; //FH-Edit
+    private string _selectedFactionTab = "General"; //FH-Edit
 
     public ChameleonControllerMenu()
     {
@@ -47,7 +47,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
 
         _outfits = _prototypeManager.EnumeratePrototypes<ChameleonOutfitPrototype>();
 
-        _factions = _prototypeManager.EnumeratePrototypes<FactionPrototype>().OrderBy(x => x.Weight);
+        _factions = _prototypeManager.EnumeratePrototypes<FactionPrototype>().OrderBy(x => x.Weight); //FH-Edit
 
         UpdateGrid();
     }
@@ -60,6 +60,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
     {
         Body.RemoveAllChildren();
 
+        //FH Start
         var factionContainer = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
@@ -98,6 +99,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
             Margin = new Thickness(0, 5),
             HorizontalAlignment = HAlignment.Center
         };
+        //FH End
 
         // Dictionary to easily put outfits in departments.
         // Department name -> UI element holding that department.
@@ -109,31 +111,26 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         // Go through every outfit and add them to the correct department.
         foreach (var outfit in _outfits)
         {
-            var factionId = outfit.Faction?.Id ?? "Others";
+            //FH Start
+            _prototypeManager.Resolve(outfit.FactionJob, out var factionJobProto);
+            var factionId = outfit.Faction?.Id ?? factionJobProto?.Faction.Id ?? "Others";
             if (factionId != _selectedFactionTab)
                 continue;
             
-            _prototypeManager.Resolve(outfit.Job, out var jobProto);
+            _prototypeManager.Resolve(factionJobProto?.Job ?? outfit.Job , out var jobProto);
 
-            var name = outfit.LoadoutName ?? outfit.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
+            var name = outfit.LoadoutName ?? outfit.Name ?? factionJobProto?.Override?.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
 
-            var jobIconId = outfit.Icon ?? jobProto?.Icon ?? UnknownIcon;
-
-            if(jobProto == null && outfit.Faction != null)
-            {
-                _prototypeManager.Resolve(outfit.FactionJob, out var factionJobProto);
-                if(factionJobProto != null && factionJobProto.Override != null)
-                {
-                    name = factionJobProto.Override.Name ?? "Prototype has no name or job.";
-                    jobIconId = factionJobProto.Override.Icon ?? UnknownIcon;
-                }
-            }
+            var jobIconId = outfit.Icon ?? factionJobProto?.Override?.Icon ?? jobProto?.Icon ?? UnknownIcon;
             var jobIconProto = _prototypeManager.Index(jobIconId);
 
             var outfitButton = CreateOutfitButton(disabled, name, jobIconProto, outfit.ID);
 
-            if (outfit.Job != null && _job.TryGetLowestWeightDepartment(outfit.Job, out var departmentPrototype))
+            var departmentJob = factionJobProto?.Job ?? outfit.Job;
+
+            if (departmentJob != null && _job.TryGetLowestWeightDepartment(departmentJob, out var departmentPrototype))
             {
+            //FH End
                 if (!departments.ContainsKey(departmentPrototype.Name))
                     departments.Add(departmentPrototype.Name, CreateDepartment(departmentPrototype.Name));
 
@@ -155,7 +152,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         // Actually add the departments to the window.
         foreach (var department in departmentList)
         {
-            outfitContainer.AddChild(department.Value);
+            outfitContainer.AddChild(department.Value); //FH-Edit
         }
         Body.AddChild(outfitContainer);
     }

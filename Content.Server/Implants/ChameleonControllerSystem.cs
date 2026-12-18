@@ -1,9 +1,8 @@
 using Content.Server.Clothing.Systems;
-using Content.Server.Preferences.Managers;
 using Content.Shared._FarHorizons.Body;
+using Content.Shared._FarHorizons.Factions;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
-using Content.Shared.Humanoid;
 using Content.Shared.Implants;
 using Content.Shared.Implants.Components;
 using Content.Shared.Inventory;
@@ -47,10 +46,11 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
     {
         var outfitPrototype = _proto.Index(outfit);
 
+        _proto.Resolve(outfitPrototype.FactionJob, out var factionJobPrototype); //FH-Edit
         _proto.Resolve(outfitPrototype.Job, out var jobPrototype);
         _proto.Resolve(outfitPrototype.StartingGear, out var startingGearPrototype);
 
-        GetJobEquipmentInformation(jobPrototype, user, out var customRoleLoadout, out var defaultRoleLoadout, out var jobStartingGearPrototype);
+        GetJobEquipmentInformation(factionJobPrototype, jobPrototype, user, out var customRoleLoadout, out var defaultRoleLoadout, out var jobStartingGearPrototype); //FH-Edit
 
         var ev = new ChameleonControllerOutfitSelectedEvent(
             outfitPrototype,
@@ -66,6 +66,7 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
     // This gets as much information from the job as it can.
     // E.g. the players profile, the default equipment for that job etc...
     private void GetJobEquipmentInformation(
+        FactionJobAssignmentPrototype? factionJobPrototype, //FH-Edit
         JobPrototype? jobPrototype,
         EntityUid user,
         out RoleLoadout? customRoleLoadout,
@@ -76,10 +77,9 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
         defaultRoleLoadout = null;
         jobStartingGearPrototype = null;
 
-        if (jobPrototype == null)
+        _proto.Resolve(factionJobPrototype?.Override?.StartingGear ?? jobPrototype?.StartingGear, out jobStartingGearPrototype); //FH-Edit
+        if(jobStartingGearPrototype == null) //FH-Edit
             return;
-
-        _proto.Resolve(jobPrototype.StartingGear, out jobStartingGearPrototype);
 
         if (!TryComp<HumanoidCharacterProfileComponent>(user, out var profileComp))
             return;
@@ -89,14 +89,14 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
         if (profile is null)
             return;
 
-        var jobProtoId = LoadoutSystem.GetJobPrototype(jobPrototype.ID);
+        var jobProtoId = factionJobPrototype?.ID ?? LoadoutSystem.GetJobPrototype(jobPrototype?.ID); //FH-Edit
 
         profile.Loadouts.TryGetValue(jobProtoId, out customRoleLoadout);
 
-        if (!_proto.HasIndex<RoleLoadoutPrototype>(jobProtoId))
+        if (!_proto.HasIndex<RoleLoadoutPrototype>(factionJobPrototype?.Override?.Loadout.ToString() ?? jobProtoId)) //FH-Edit
             return;
 
-        defaultRoleLoadout = new RoleLoadout(jobProtoId);
+        defaultRoleLoadout = new RoleLoadout(factionJobPrototype?.Override?.Loadout.ToString() ?? jobProtoId); //FH-Edit
         defaultRoleLoadout.SetDefault(profile, null, _proto); // only sets the default if the player has no loadout
     }
 

@@ -5,10 +5,12 @@
              SetSize="850 700">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True">
+            <!-- FH start -->
             <PanelContainer StyleClasses="PanelDark" Margin="10 10">
                 <BoxContainer Name="Body" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True">
                 </BoxContainer>
             </PanelContainer>
+            <!-- FH end -->
         </ScrollContainer>
     </BoxContainer>
 </controls:FancyWindow>

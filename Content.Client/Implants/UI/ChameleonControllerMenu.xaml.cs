@@ -21,6 +21,7 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private ISharedFactionManager _factionManager = default!;
     private readonly SpriteSystem _sprite;
     private readonly JobSystem _job;
 
@@ -112,29 +113,39 @@ public sealed partial class ChameleonControllerMenu : FancyWindow
         foreach (var outfit in _outfits)
         {
             //FH Start
-            _prototypeManager.Resolve(outfit.FactionJob, out var factionJobProto);
-            var factionId = outfit.Faction?.Id ?? factionJobProto?.Faction.Id ?? "Others";
+            FactionJobAssignmentPrototype? factionJob = null;
+            if (outfit.Faction is { } outfitFaction && outfit.Job is { } outfitJob)
+                factionJob = _factionManager.GetJobAssignment((outfitFaction, outfitJob));
+
+            var factionId = outfit.Faction?.Id ?? factionJob?.Faction.Id ?? "Others";
             if (factionId != _selectedFactionTab)
                 continue;
             
-            _prototypeManager.Resolve(factionJobProto?.Job ?? outfit.Job , out var jobProto);
+            _prototypeManager.Resolve(factionJob?.Job ?? outfit.Job , out var jobProto);
 
-            var name = outfit.LoadoutName ?? outfit.Name ?? factionJobProto?.Override?.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
+            var name = outfit.LoadoutName ?? outfit.Name ?? factionJob?.Override?.Name ?? jobProto?.Name ?? "Prototype has no name or job.";
 
-            var jobIconId = outfit.Icon ?? factionJobProto?.Override?.Icon ?? jobProto?.Icon ?? UnknownIcon;
+            var jobIconId = outfit.Icon ?? factionJob?.Override?.Icon ?? jobProto?.Icon ?? UnknownIcon;
             var jobIconProto = _prototypeManager.Index(jobIconId);
 
             var outfitButton = CreateOutfitButton(disabled, name, jobIconProto, outfit.ID);
 
-            var departmentJob = factionJobProto?.Job ?? outfit.Job;
+            var departmentJob = factionJob?.Job ?? outfit.Job;
 
             if (departmentJob != null && _job.TryGetLowestWeightDepartment(departmentJob, out var departmentPrototype))
             {
             //FH End
-                if (!departments.ContainsKey(departmentPrototype.Name))
-                    departments.Add(departmentPrototype.Name, CreateDepartment(departmentPrototype.Name));
+                var departmentFaction = outfit.Faction ?? factionJob?.Faction;
 
-                departments[departmentPrototype.Name].AddChild(outfitButton);
+                FactionDepartmentAssignmentPrototype? factionDepartment = null;
+                if (departmentFaction is { } faction)
+                    _factionManager.TryGetDepartmentAssignment((faction, departmentPrototype.ID), out factionDepartment);
+                
+                var factionDepartmentName = factionDepartment?.NameOverride ?? departmentPrototype.Name;
+                if (!departments.ContainsKey(factionDepartmentName))
+                    departments.Add(factionDepartmentName, CreateDepartment(factionDepartmentName));
+
+                departments[factionDepartmentName].AddChild(outfitButton);
             }
             else
             {

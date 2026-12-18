@@ -21,7 +21,7 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
     [Dependency] private SharedStationSpawningSystem _stationSpawningSystem = default!;
     [Dependency] private ChameleonClothingSystem _chameleonClothingSystem = default!;
     [Dependency] private UseDelaySystem _delay = default!;
-
+    [Dependency] private ISharedFactionManager _factionManager = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -46,7 +46,10 @@ public sealed partial class ChameleonControllerSystem : SharedChameleonControlle
     {
         var outfitPrototype = _proto.Index(outfit);
 
-        _proto.Resolve(outfitPrototype.FactionJob, out var factionJobPrototype); //FH-Edit
+        FactionJobAssignmentPrototype? factionJobPrototype = null;
+        if (outfitPrototype.Faction is { } faction && outfitPrototype.Job is { } job)
+            _factionManager.TryGetJobAssignment((faction, job), out factionJobPrototype);
+
         _proto.Resolve(outfitPrototype.Job, out var jobPrototype);
         _proto.Resolve(outfitPrototype.StartingGear, out var startingGearPrototype);
 

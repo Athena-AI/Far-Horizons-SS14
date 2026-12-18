@@ -66,11 +66,5 @@ public sealed partial class ChameleonOutfitPrototype : IPrototype
     //FH Start
     [DataField]
     public ProtoId<FactionPrototype>? Faction;
-
-    /// <summary>
-    /// Like the Job variable but for jobfactionassignment
-    /// </summary>
-    [DataField]
-    public ProtoId<FactionJobAssignmentPrototype>? FactionJob;
     //FH End
 }
